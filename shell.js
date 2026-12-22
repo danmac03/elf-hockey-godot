@@ -25,7 +25,46 @@ window.elfHockey = (() => {
 	// The browser may throw away what a page stored when the device is full: ask it to keep the progress.
 	// Chrome and Safari decide by themselves; Firefox would ask the child, so it is not asked there.
 	if (("onbeforeinstallprompt" in window || apple) && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+	const download = (file) => {
+		const link = document.createElement("a");
+		link.href = URL.createObjectURL(file);
+		link.download = file.name;
+		document.body.append(link);
+		link.click();
+		link.remove();
+		setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+	};
 	return {
+		// The copy of a profile, see src/ui/copy_file.gd. On a phone the share sheet, else a download. Chrome's share
+		// sheet refuses .json, although canShare says yes, and a second try would need another tap: there the same text
+		// goes as a .txt. told(how, name): "shared", "saved" or "cancelled"
+		giveFile: (name, text, told) => {
+			const file = new File([text], name, { type: "application/json" });
+			const shared = apple ? file : new File([text], name.replace(/json$/, "txt"), { type: "text/plain" });
+			const save = () => { download(file); told("saved", file.name); };
+			const phone = matchMedia("(pointer: coarse)").matches;
+			if (!phone || !navigator.canShare || !navigator.canShare({ files: [shared] })) { save(); return; }
+			navigator.share({ files: [shared] }).then(() => told("shared", shared.name),
+				(error) => { if (error.name === "AbortError") told("cancelled", ""); else save(); });
+		},
+		// The browser's own file picker. told(problem, text): "", "big" or "broken"; nothing when no file is picked
+		askFile: (most, told) => {
+			const input = document.createElement("input");
+			input.type = "file";
+			// an iPhone then goes straight to Files; elsewhere the kind of a .json is not always known, and it would be grey
+			if (apple) input.accept = ".json,.txt,application/json,text/plain";
+			input.hidden = true;
+			input.addEventListener("cancel", () => input.remove());
+			input.addEventListener("change", () => {
+				const file = input.files[0];
+				input.remove();
+				if (!file) return;
+				if (file.size > most) told("big", "");
+				else file.text().then((text) => told("", text), () => told("broken", ""));
+			});
+			document.body.append(input);
+			input.click();
+		},
 		// "ready": install() opens the browser's own question; "apple": only the Share menu can; "menu": the browser
 		// can install but makes no offer now (it was closed before, or the game is installed): its own menu still can;
 		// "": nothing to offer
