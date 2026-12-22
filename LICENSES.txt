@@ -1,5 +1,6 @@
 Elf Hockey is made with the Godot Engine and the Fredoka font.
 The licence of Fredoka is in OFL-Fredoka.txt.
+The tune of "O Canada" is by Calixa Lavallée (1880) and in the public domain; the arrangement was made for this game.
 
 Godot Engine: https://godotengine.org/license
 Copyright (c) 2014-present Godot Engine contributors.

@@ -1,5 +1,22 @@
 // Loaded before the game: catches Chrome's offer to install the game as an app, and notices when a new
 // version has been stored. The game reads this through src/ui/web_app.gd.
+// The first visit loads the game and then keeps it for playing without internet (offline_worker.js). The two big files
+// are put aside while they come in, so that they are not downloaded a second time for that.
+(() => {
+	const worker = navigator.serviceWorker;
+	if (!worker || worker.controller || !window.caches) return;
+	const real = window.fetch;
+	window.fetch = async (what, how) => {
+		const response = await real(what, how);
+		const name = String(what && what.url || what).split("?")[0].split("/").pop();
+		if (response.ok && /^index\.(wasm|pck)$/.test(name)) {
+			const copy = response.clone();
+			caches.open("elf-hockey-godot-aside").then((store) => store.put(name, copy)).catch(() => {});
+		}
+		return response;
+	};
+})();
+
 window.elfHockey = (() => {
 	let offer = null;
 	let fresh = false;
