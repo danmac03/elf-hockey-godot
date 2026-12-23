@@ -17,6 +17,43 @@
 	};
 })();
 
+// The engine first builds every 3D shader for all kinds of lamps, and only then the one it draws with. The game has the
+// sun alone (src/view/arena.gd); without the lamps each of those is built in a fifth of the time, and the start with it.
+// A lamp in the game (OmniLight3D, SpotLight3D, AreaLight3D) would stay dark on the web: take its word out here first.
+(() => {
+	const gl = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype;
+	if (!gl) return;
+	const give = gl.shaderSource;
+	const none = ["LIGHT_OMNI", "LIGHT_SPOT", "LIGHT_AREA", "LIGHTMAP"].map((lamp) => `#define DISABLE_${lamp}\n`).join("");
+	gl.shaderSource = function (shader, text) {
+		// the first line has to stay the first: #version
+		if (text.includes("DISABLE_LIGHT_AREA")) text = text.replace("\n", "\n" + none);
+		give.call(this, shader, text);
+	};
+})();
+
+// After every picture the engine asks the graphics card whether SCISSOR_TEST is on, and the browser then waits until the
+// card has done everything before it: half of the time of a picture. It was the engine itself that switched it on or
+// off, so the answer is remembered here.
+(() => {
+	const gl = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype;
+	if (!gl) return;
+	const { enable, disable, getParameter } = gl;
+	const SCISSOR_TEST = 0x0C11;
+	const cuts = new WeakMap(); // for each canvas, once it was switched; the page starts again when one is lost
+	gl.enable = function (what) {
+		if (what === SCISSOR_TEST) cuts.set(this, true);
+		enable.call(this, what);
+	};
+	gl.disable = function (what) {
+		if (what === SCISSOR_TEST) cuts.set(this, false);
+		disable.call(this, what);
+	};
+	gl.getParameter = function (what) {
+		return what === SCISSOR_TEST && cuts.has(this) ? cuts.get(this) : getParameter.call(this, what);
+	};
+})();
+
 // The engine gives the browser a voice to read with, but not its language. This page is an English one, so an Android
 // phone then read the French questions with its English voice.
 (() => {
