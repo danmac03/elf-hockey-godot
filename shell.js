@@ -17,6 +17,18 @@
 	};
 })();
 
+// The engine gives the browser a voice to read with, but not its language. This page is an English one, so an Android
+// phone then read the French questions with its English voice.
+(() => {
+	const speech = window.speechSynthesis;
+	if (!speech) return;
+	const speak = speech.speak;
+	speech.speak = (line) => {
+		if (line.voice && !line.lang) line.lang = line.voice.lang.replace("_", "-");
+		speak.call(speech, line);
+	};
+})();
+
 window.elfHockey = (() => {
 	let offer = null;
 	let fresh = false;
