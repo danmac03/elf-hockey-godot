@@ -3,7 +3,7 @@
 // A new version downloads only the files that changed, checks them, and is used the next time the
 // game is opened. A download that is cut or mixed up changes nothing: the old version stays.
 const FILES = {
-	"boot.js": "474ab187ee6503b60bd819c8e3becfbe255207602eaaabac839a48831c173ce6",
+	"boot.js": "ef8f12cd8b6de265cb9a8757b427f67fd4038b1075fe808b3af825727870027e",
 	"index.144x144.png": "cb2401e7f5fa977cc8f1cb5f7900dfbd2424994159737edff14d12f002cb5449",
 	"index.180x180.png": "79a3c8408d6bd9558748d6dca67b08198ec4487f32dad57354061979802a056a",
 	"index.192x192.png": "8dfdc2339fa1c39c6f2d15e72ad38a8187c16175ec203cc098219d05e35aa8ea",
@@ -17,7 +17,7 @@ const FILES = {
 	"index.icon.png": "cd64b7f4b5a6c11f6350045c0592cfb7ac320066e4bd518ad56807498e7b2d9e",
 	"index.js": "c430d0e8fbfdbb756b1809ef7b5bb5a3131325ed100bd23c8ff9f353129bbd16",
 	"index.manifest.json": "b2214c8ae96eef3aefa4f5c4b5d7cab1adf51397242838db656d6169547c77c0",
-	"index.pck": "7eda23b539d6abd9e4f3ab63ac718d5b7ff5893fd332362f8346767f2e54174a",
+	"index.pck": "4f7b5840ed18de528f43799762b9660e334aa860fae6eece7ebda4a646c24288",
 	"index.png": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e",
 	"index.wasm": "ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0",
 	"shell.js": "1300f776c2d92ab7b56165287d6b8b7bc406c1736f0e0b9f70f45b7ff018bd8d"
