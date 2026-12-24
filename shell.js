@@ -17,6 +17,10 @@
 	};
 })();
 
+// The phone takes a touch away (a call, a swipe from the edge): the engine hears only that it ended, and in the breakaway
+// that would be a shot (src/ui/dangle_pad.gd).
+window.addEventListener("touchcancel", () => { window.elfTouchLost = performance.now(); }, true);
+
 // The engine first builds every 3D shader for all kinds of lamps, and only then the one it draws with. The game has the
 // sun alone (src/view/arena.gd); without the lamps each of those is built in a fifth of the time, and the start with it.
 // A lamp in the game (OmniLight3D, SpotLight3D, AreaLight3D) would stay dark on the web: take its word out here first.
