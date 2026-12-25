@@ -19,7 +19,8 @@
 
 // The phone takes a touch away (a call, a swipe from the edge): the engine hears only that it ended, and in the breakaway
 // that would be a shot (src/ui/dangle_pad.gd).
-window.addEventListener("touchcancel", () => { window.elfTouchLost = performance.now(); }, true);
+let touchLostAt = -Infinity;
+window.addEventListener("touchcancel", () => { touchLostAt = performance.now(); }, true);
 
 // The engine first builds every 3D shader for all kinds of lamps, and only then the one it draws with. The game has the
 // sun alone (src/view/arena.gd); without the lamps each of those is built in a fifth of the time, and the start with it.
@@ -151,6 +152,9 @@ window.elfHockey = (() => {
 			asked.prompt();
 		},
 		fresh: () => fresh,
+		// The game asks here, because the policy of the page forbids it to run its own JavaScript (eval).
+		touchLost: () => performance.now() - touchLostAt < 200,
+		online: () => navigator.onLine !== false,
 		reload: () => location.reload(),
 	};
 })();

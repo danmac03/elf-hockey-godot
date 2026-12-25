@@ -3,7 +3,7 @@
 // A new version downloads only the files that changed, checks them, and is used the next time the
 // game is opened. A download that is cut or mixed up changes nothing: the old version stays.
 const FILES = {
-	"boot.js": "b4723c27fd4ff9a849c5ba9ddef645ae5f674a20a6d4521beb59c66368d03a5c",
+	"boot.js": "220e5858be5a75354fa1eee93d93032550efd7d76ce455cb0d204ab0055450c3",
 	"index.144x144.png": "cb2401e7f5fa977cc8f1cb5f7900dfbd2424994159737edff14d12f002cb5449",
 	"index.180x180.png": "79a3c8408d6bd9558748d6dca67b08198ec4487f32dad57354061979802a056a",
 	"index.192x192.png": "8dfdc2339fa1c39c6f2d15e72ad38a8187c16175ec203cc098219d05e35aa8ea",
@@ -17,10 +17,10 @@ const FILES = {
 	"index.icon.png": "cd64b7f4b5a6c11f6350045c0592cfb7ac320066e4bd518ad56807498e7b2d9e",
 	"index.js": "c430d0e8fbfdbb756b1809ef7b5bb5a3131325ed100bd23c8ff9f353129bbd16",
 	"index.manifest.json": "b2214c8ae96eef3aefa4f5c4b5d7cab1adf51397242838db656d6169547c77c0",
-	"index.pck": "2540b521b0480e6f1c99c3b845650f76d6781bef713603b5c6a0fe3f50730ace",
+	"index.pck": "107bcf09ebdaa9fe9f0b37e8e87dfa0da088d92b024103b46aed25cbc79e10ed",
 	"index.png": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e",
 	"index.wasm": "ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0",
-	"shell.js": "dd5453af5cbea700911eaac616622390a0502e1338c574637db2ee66750c1590"
+	"shell.js": "e2edc41df8af94e3b1edda0665ea2789e8107753b9857715ffca275533c2af5a"
 };
 const STORE = "elf-hockey-godot-files";
 const ASIDE = "elf-hockey-godot-aside"; // what the page has just downloaded, see shell.js
