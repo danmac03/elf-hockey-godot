@@ -22,6 +22,25 @@
 let touchLostAt = -Infinity;
 window.addEventListener("touchcancel", () => { touchLostAt = performance.now(); }, true);
 
+// A finger can leave without the page hearing of it. An iPhone never uses its number again, so the game would wait for that
+// finger for ever, and the joystick stands still. The next touch tells which fingers are really there: the engine hears
+// then that the others have left.
+(() => {
+	const down = new Map();
+	window.addEventListener("touchstart", (event) => {
+		const here = new Set([...event.touches].map((touch) => touch.identifier));
+		for (const [number, { touch, on }] of down) {
+			if (here.has(number)) continue;
+			down.delete(number);
+			touchLostAt = performance.now();
+			on.dispatchEvent(Object.assign(new Event("touchend"), { changedTouches: [touch] }));
+		}
+		for (const touch of event.changedTouches) down.set(touch.identifier, { touch, on: event.target });
+	}, true);
+	for (const end of ["touchend", "touchcancel"])
+		window.addEventListener(end, (event) => { for (const touch of event.changedTouches) down.delete(touch.identifier); }, true);
+})();
+
 // The engine first builds every 3D shader for all kinds of lamps, and only then the one it draws with. The game has the
 // sun alone (src/view/arena.gd); without the lamps each of those is built in a fifth of the time, and the start with it.
 // A lamp in the game (OmniLight3D, SpotLight3D, AreaLight3D) would stay dark on the web: take its word out here first.
