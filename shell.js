@@ -1,3 +1,28 @@
+// For the page around a game: goes in front of its own shell.js (tools/site_page.py puts it there).
+// A finger can leave without the page hearing of it. An iPhone never uses its number again, so the game would wait for that
+// finger for ever, and the joystick stands still. The next touch tells which fingers are really there: the engine hears then
+// that the others have left.
+window.fingers = (() => {
+	const down = new Map();
+	let awayAt = -Infinity;
+	window.addEventListener("touchstart", (event) => {
+		const here = new Set([...event.touches].map((touch) => touch.identifier));
+		for (const [number, { touch, on }] of down) {
+			if (here.has(number)) continue;
+			down.delete(number);
+			awayAt = performance.now();
+			on.dispatchEvent(Object.assign(new Event("touchend"), { changedTouches: [touch] }));
+		}
+		for (const touch of event.changedTouches) down.set(touch.identifier, { touch, on: event.target });
+	}, true);
+	for (const end of ["touchend", "touchcancel"])
+		window.addEventListener(end, (event) => { for (const touch of event.changedTouches) down.delete(touch.identifier); }, true);
+	// the phone takes a touch away (a call, a swipe from the edge): the engine hears only that it ended
+	window.addEventListener("touchcancel", () => { awayAt = performance.now(); }, true);
+	// a finger that left a moment ago did not do so by itself
+	return { takenAway: () => performance.now() - awayAt < 200 };
+})();
+
 // Loaded before the game: catches Chrome's offer to install the game as an app, and notices when a new
 // version has been stored. The game reads this through src/ui/web_app.gd.
 // The first visit loads the game and then keeps it for playing without internet (offline_worker.js). The two big files
@@ -15,30 +40,6 @@
 		}
 		return response;
 	};
-})();
-
-// The phone takes a touch away (a call, a swipe from the edge): the engine hears only that it ended, and in the breakaway
-// that would be a shot (src/ui/dangle_pad.gd).
-let touchLostAt = -Infinity;
-window.addEventListener("touchcancel", () => { touchLostAt = performance.now(); }, true);
-
-// A finger can leave without the page hearing of it. An iPhone never uses its number again, so the game would wait for that
-// finger for ever, and the joystick stands still. The next touch tells which fingers are really there: the engine hears
-// then that the others have left.
-(() => {
-	const down = new Map();
-	window.addEventListener("touchstart", (event) => {
-		const here = new Set([...event.touches].map((touch) => touch.identifier));
-		for (const [number, { touch, on }] of down) {
-			if (here.has(number)) continue;
-			down.delete(number);
-			touchLostAt = performance.now();
-			on.dispatchEvent(Object.assign(new Event("touchend"), { changedTouches: [touch] }));
-		}
-		for (const touch of event.changedTouches) down.set(touch.identifier, { touch, on: event.target });
-	}, true);
-	for (const end of ["touchend", "touchcancel"])
-		window.addEventListener(end, (event) => { for (const touch of event.changedTouches) down.delete(touch.identifier); }, true);
 })();
 
 // The engine first builds every 3D shader for all kinds of lamps, and only then the one it draws with. The game has the
@@ -172,7 +173,7 @@ window.elfHockey = (() => {
 		},
 		fresh: () => fresh,
 		// The game asks here, because the policy of the page forbids it to run its own JavaScript (eval).
-		touchLost: () => performance.now() - touchLostAt < 200,
+		touchLost: () => window.fingers.takenAway(), // see addons/thumb_stick/fingers.js, which goes in front of this file
 		online: () => navigator.onLine !== false,
 		reload: () => location.reload(),
 	};
